@@ -39,6 +39,18 @@ sudo dpkg --add-architecture i386 && sudo apt update
 sudo apt install wine wine64 wine32:i386 libgl1:i386 libgl1-mesa-dri:i386
 ```
 
+**Pokémon Z necesita Wine 9.0 o más nuevo.** Con el Wine 6.0 de Ubuntu 22.04 se cierra al empezar con *NoMemoryError* ([detalles](docs/compatibility.md#ubuntu-2204-con-wine-603-sprint-6)). Comprueba tu versión con `wine --version`. Si es más antigua, instala la de WineHQ (en Ubuntu 22.04; para otras versiones, cambia `jammy` por la tuya según la [guía de WineHQ](https://gitlab.winehq.org/wine/wine/-/wikis/Debian-Ubuntu)):
+
+```bash
+sudo apt remove wine wine64 wine32:i386        # el Wine antiguo de Ubuntu
+sudo dpkg --add-architecture i386
+sudo mkdir -pm755 /etc/apt/keyrings
+wget -O - https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor -o /etc/apt/keyrings/winehq-archive.key -
+sudo wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/jammy/winehq-jammy.sources
+sudo apt update
+sudo apt install --install-recommends winehq-stable
+```
+
 En Fedora (sin probar): `sudo dnf install wine mesa-libGL.i686 mesa-dri-drivers.i686`. En Arch (sin probar): activa el repositorio `multilib` y `sudo pacman -S wine lib32-mesa`. Con los drivers propietarios de NVIDIA, instala también su parte de 32 bits. Si te falta algo, la propia aplicación te lo dirá.
 
 ### 2. Descarga e instala la aplicación
@@ -349,7 +361,7 @@ pokemon-to-linux-cli run "/ruta/a/POKEMON Z V2.19"     # prepara el prefijo y la
   Partidas:    ~/.local/share/pokemon-to-linux/prefixes/pokemon-z/drive_c/users/yo/Saved Games/Pokemon Z
 ```
 
-- **Requisitos.** `run` comprueba antes la sesión gráfica, OpenGL con los bits del juego y si la carpeta está en un sistema de ficheros lento (p. ej. `/mnt/c` en WSL). Si falta algo imprescindible, explica cómo instalarlo y no lanza el juego.
+- **Requisitos.** `run` comprueba antes la sesión gráfica, OpenGL con los bits del juego, la versión de Wine que pide el perfil y si la carpeta está en un sistema de ficheros lento (p. ej. `/mnt/c` en WSL). Si falta algo imprescindible, explica cómo instalarlo y no lanza el juego.
 - **Perfiles.** El [perfil de Pokémon Z](src/pokemon_to_linux/profiles/pokemon-z.toml) indica la arquitectura del prefijo, dónde guarda las partidas y sus problemas conocidos. Puedes añadir los tuyos en `~/.config/pokemon-to-linux/profiles/` ([formato](docs/profiles.md)).
 - **Partidas.** Con Wine, las partidas quedan **dentro del prefijo del juego**. No lo borres sin copiarlas antes.
 - **Diagnóstico.** Al terminar, `run` explica los problemas reconocidos en la salida del juego (falta OpenGL de 32 bits, wine32, una DLL, el audio…) y cómo resolverlos.

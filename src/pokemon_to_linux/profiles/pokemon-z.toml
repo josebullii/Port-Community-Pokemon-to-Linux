@@ -14,6 +14,10 @@ titles = ["Pokemon Z"]
 [wine]
 # El juego es de 32 bits: un prefijo win64 lo ejecuta con WoW64.
 arch = "win64"
+# Con Wine 6.0.3 (Ubuntu 22.04) se cierra al empezar con NoMemoryError
+# (ver el problema conocido "wine-antiguo-nomemoryerror"). Con 9.0 funciona;
+# entre 7 y 8 no se ha probado.
+min_version = "9.0"
 
 [saves]
 # Pokémon Essentials guarda en "Saved Games" del usuario (lo confirma el
@@ -49,12 +53,20 @@ id = "barras-verdes"
 symptom = "Error de OpenGL o barras verdes en pantalla."
 solution = "Actualiza los drivers gráficos (Mesa o el driver propietario, también en 32 bits)."
 
+# Comprobado al probar el juego en Ubuntu 22.04 con Wine 6.0.3 (sprint 6).
+
+[[known_issues]]
+id = "wine-antiguo-nomemoryerror"
+symptom = "Al empezar sale «Script 'PScreen_Options' line 433: NoMemoryError occured. failed to allocate memory» y, al pulsar OK, el juego se cierra."
+solution = "Wine es demasiado antiguo (pasa con Wine 6.0.3, el de Ubuntu 22.04). Instala Wine 9.0 o posterior, p. ej. el paquete winehq-stable de WineHQ. No es falta de memoria: el juego lee mkxp.json y el msvcrt de ese Wine le da un tamaño de fichero sin sentido."
+# Sin output: el error sale en una ventana del juego, no en la salida de Wine.
+
 # Comprobado al probar el juego (sprint 4).
 
 [[known_issues]]
 id = "fluidsynth-sin-midi"
 symptom = "fluidsynth.dll no se carga y la música MIDI queda desactivada."
-solution = "No afecta: el juego no trae música MIDI (solo ogg, wav y mp3). fluidsynth.dll necesita libreadline8.dll y libsndfile-1.dll, que el juego no incluye, y en Windows pasa lo mismo."
+solution = "No afecta: el juego no trae música MIDI (solo ogg, wav y mp3). fluidsynth.dll necesita DLL que el juego no incluye (libglib-2.0-0.dll, libportaudio-2.dll, libreadline8.dll, libsndfile-1.dll), y en Windows pasa lo mismo."
 # Solo los dos mensajes exactos: "fluidsynth.dll" a secas ocultaría también
 # un fallo real dentro de la DLL (p. ej. un page fault en fluidsynth.dll).
 output = [
