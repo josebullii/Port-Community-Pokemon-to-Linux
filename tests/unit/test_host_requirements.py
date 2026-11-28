@@ -9,7 +9,9 @@ from pokemon_to_linux.application.check_requirements import (
     check_display,
     check_opengl,
     check_requirements,
+    check_wine_version,
 )
+from pokemon_to_linux.domain.profile import parse_profile
 from pokemon_to_linux.domain.requirements import CheckStatus
 from pokemon_to_linux.infrastructure.system import host as host_module
 from pokemon_to_linux.infrastructure.system.host import (
@@ -19,6 +21,7 @@ from pokemon_to_linux.infrastructure.system.host import (
     parse_ldconfig,
     parse_mounts,
 )
+from pokemon_to_linux.infrastructure.wine.wine_manager import WineInstallation
 
 # Salida real de ``ldconfig -p`` en Ubuntu 24.04 (WSL) con Mesa de 32 y 64 bits.
 LDCONFIG_FULL = """\
@@ -283,3 +286,58 @@ def test_games_without_opengl_skip_that_check(make_game):
 
     assert [c.id for c in checks] == ["display", "filesystem"]
     assert checks[1].status is CheckStatus.UNKNOWN
+
+
+def make_wine(version):
+    return WineInstallation(Path("/usr/bin/wine"), None, version, None, f"wine-{version}")
+
+
+def make_profile(min_version=None):
+    data = {"schema": 1, "id": "pokemon-z", "name": "Pokémon Z", "match": {"titles": ["X"]}}
+    if min_version:
+        data["wine"] = {"min_version": min_version}
+    return parse_profile(data)
+
+
+def test_old_wine_is_an_error_with_hint():
+    """Regresión del sprint 6: con Wine 6.0.3 (Ubuntu 22.04) Pokémon Z se cierra al empezar."""
+    check = check_wine_version(make_wine("6.0.3"), make_profile("9.0"))
+
+    assert check.status is CheckStatus.ERROR
+    assert check.blocking
+    assert "Wine 6.0.3 es demasiado antiguo para Pokémon Z" in check.detail
+    assert "9.0" in check.detail
+    assert "winehq-stable" in check.hint
+
+
+@pytest.mark.parametrize("version", ["9.0", "9.0.1", "10.0-rc1", "11.0"])
+def test_new_enough_wine_is_ok(version):
+    check = check_wine_version(make_wine(version), make_profile("9.0"))
+
+    assert check.status is CheckStatus.OK
+    assert check.detail == f"Wine {version}"
+
+
+def test_wine_version_without_minimum_or_unrecognized():
+    assert check_wine_version(make_wine("6.0.3"), make_profile()) is None
+    unknown = check_wine_version(make_wine("git"), make_profile("9.0"))
+    assert unknown.status is CheckStatus.UNKNOWN
+    assert not unknown.blocking
+
+
+def test_check_requirements_with_wine_and_profile(make_game):
+    host = make_host(parse_ldconfig(LDCONFIG_FULL), {"DISPLAY": ":0"})
+    analysis = analyze_game(make_game(exe="mkxp-z"))
+
+    checks = check_requirements(
+        analysis, host, wine=make_wine("6.0.3"), profile=make_profile("9.0")
+    )
+    assert [c.id for c in checks] == ["display", "opengl", "filesystem", "wine_version"]
+    assert checks[-1].blocking
+    # Sin Wine o sin perfil no se comprueba la versión.
+    assert "wine_version" not in [
+        c.id for c in check_requirements(analysis, host, profile=make_profile("9.0"))
+    ]
+    assert "wine_version" not in [
+        c.id for c in check_requirements(analysis, host, wine=make_wine("6.0.3"))
+    ]

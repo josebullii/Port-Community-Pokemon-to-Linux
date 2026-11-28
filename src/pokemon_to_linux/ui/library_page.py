@@ -42,6 +42,7 @@ from pokemon_to_linux.application.launch_game import (
     prepare_launch,
 )
 from pokemon_to_linux.application.library import GameDetails, Library, LibraryError, inspect_game
+from pokemon_to_linux.application.profiles import match_profile
 from pokemon_to_linux.config import AppPaths
 from pokemon_to_linux.domain.game import Game
 from pokemon_to_linux.domain.profile import GameProfile
@@ -339,8 +340,11 @@ class LibraryPage(QWidget):
                 raise LibraryError(
                     "La carpeta ya no contiene un juego reconocible. ¿Se ha movido o borrado?"
                 )
-            checks = check_requirements(analysis, services.host())
-            return _PreLaunch(wine, analysis, checks, services.profiles())
+            profiles = services.profiles()
+            checks = check_requirements(
+                analysis, services.host(), wine=wine, profile=match_profile(analysis, profiles)
+            )
+            return _PreLaunch(wine, analysis, checks, profiles)
 
         self.tasks.run(
             work,

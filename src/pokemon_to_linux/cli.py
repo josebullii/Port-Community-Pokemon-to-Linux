@@ -349,7 +349,11 @@ def cmd_check(args: argparse.Namespace) -> int:
     paths = AppPaths.from_environment()
     profile = match_profile(analysis, _load_profiles(paths).profiles)
     detection = analysis.detection
-    checks = check_requirements(analysis, HostSystem()) if detection.detected else ()
+    checks = (
+        check_requirements(analysis, HostSystem(), wine=wine, profile=profile)
+        if detection.detected
+        else ()
+    )
     bits = detection.details.get("bits")
     if detection.detected and wine is not None and bits in (32, 64):
         game_id = args.game_id or default_game_id(analysis)
@@ -550,7 +554,12 @@ def cmd_run(args: argparse.Namespace) -> int:
         return _error(exc)
 
     if analysis.detection.detected:
-        checks = check_requirements(analysis, HostSystem())
+        checks = check_requirements(
+            analysis,
+            HostSystem(),
+            wine=wine,
+            profile=match_profile(analysis, profiles.profiles),
+        )
         if problems := format_checks(checks, only_problems=True):
             print("Requisitos del sistema:", *problems, "", sep="\n")
         if any(c.blocking for c in checks):
