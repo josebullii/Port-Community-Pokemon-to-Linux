@@ -29,6 +29,7 @@ titles = ["Pokemon Z"]
 
 [wine]
 arch = "win64"
+min_version = "9.0"
 
 [saves]
 paths = ["%USERPROFILE%/Saved Games/Pokemon Z"]
@@ -82,6 +83,7 @@ Hace falta al menos una condición, y **todas** deben cumplirse. Solo se buscan 
 | Campo | Descripción |
 |---|---|
 | `arch` | `win64` (por defecto) o `win32`. `run --arch` tiene prioridad |
+| `min_version` | Versión de Wine más antigua con la que funciona (`"9.0"`). Con una más antigua, `check`, `run` y «Jugar» lo indican como requisito que falta |
 | `[wine.environment]` | Variables de entorno para el juego |
 
 Solo se admiten estos nombres exactos, que no cargan código ni rompen el aislamiento del prefijo:

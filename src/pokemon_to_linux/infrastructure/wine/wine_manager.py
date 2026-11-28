@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import NamedTuple
 
+from pokemon_to_linux.domain.profile import wine_version_tuple
 from pokemon_to_linux.infrastructure.logging.logger import get_logger
 
 log = get_logger(__name__)
@@ -91,8 +92,7 @@ class WineInstallation:
 
     @property
     def version_tuple(self) -> tuple[int, ...]:
-        numbers = re.findall(r"\d+", self.version.split("-")[0])
-        return tuple(int(n) for n in numbers)
+        return wine_version_tuple(self.version)
 
 
 def parse_version(text: str) -> tuple[str, str | None]:

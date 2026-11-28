@@ -10,6 +10,7 @@ from pokemon_to_linux.domain.profile import (
     check_folder,
     parse_profile,
     select_profile,
+    wine_version_tuple,
 )
 
 FULL = {
@@ -23,7 +24,11 @@ FULL = {
         "titles": ["Mi Juego"],
         "files": ["mkxp.json"],
     },
-    "wine": {"arch": "win64", "environment": {"LANG": "es_ES.UTF-8", "SDL_AUDIODRIVER": "pulse"}},
+    "wine": {
+        "arch": "win64",
+        "min_version": "9.0",
+        "environment": {"LANG": "es_ES.UTF-8", "SDL_AUDIODRIVER": "pulse"},
+    },
     "saves": {"paths": ["%USERPROFILE%/Saved Games/Mi Juego"], "config": ["%appdata%\\Mi Juego"]},
     "known_issues": [
         {"id": "rapido", "symptom": "Va rápido", "solution": "Quita VSync"},
@@ -72,12 +77,29 @@ def test_full_profile():
     assert profile.source == "mi-juego.toml"
 
 
+def test_min_wine_version():
+    profile = parse_profile(FULL, "mi-juego.toml")
+
+    assert profile.min_wine == "9.0"
+    assert profile.min_wine_tuple == (9, 0)
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [("9.0", (9, 0)), ("10.0-rc1", (10, 0)), ("6.0.3", (6, 0, 3)), ("8", (8,)), ("git", ())],
+)
+def test_wine_version_tuple(version, expected):
+    assert wine_version_tuple(version) == expected
+
+
 def test_minimal_profile_has_defaults():
     profile = parse_profile(
         {"schema": 1, "id": "x", "name": "X", "match": {"titles": ["X"]}}, "x.toml"
     )
 
     assert profile.arch is None
+    assert profile.min_wine is None
+    assert profile.min_wine_tuple is None
     assert profile.environment == {}
     assert profile.save_dirs == ()
     assert profile.known_issues == ()
@@ -101,6 +123,10 @@ def test_minimal_profile_has_defaults():
         ({"match__files": ["../Game.exe"]}, "ruta relativa"),
         ({"match__files": ["C:/Game.exe"]}, "ruta relativa"),
         ({"wine__arch": "win16"}, "win32 o win64"),
+        ({"wine__min_version": "nueve"}, "min_version: usa una versión"),
+        ({"wine__min_version": "9.0-rc1"}, "min_version: usa una versión"),
+        ({"wine__min_version": "9.0.1.2"}, "min_version: usa una versión"),
+        ({"wine__min_version": 9}, "tipo no válido"),
         ({"wine__environment": {"LD_PRELOAD": "/var/x.so"}}, "no permitida: LD_PRELOAD"),
         ({"wine__environment": {"PATH": "/opt"}}, "no permitida: PATH"),
         ({"wine__environment": {"WINEPREFIX": "/opt"}}, "no permitida: WINEPREFIX"),
