@@ -364,7 +364,7 @@ pokemon-to-linux-cli run "/ruta/a/POKEMON Z V2.19"     # prepara el prefijo y la
 - **Requisitos.** `run` comprueba antes la sesión gráfica, OpenGL con los bits del juego, la versión de Wine que pide el perfil y si la carpeta está en un sistema de ficheros lento (p. ej. `/mnt/c` en WSL). Si falta algo imprescindible, explica cómo instalarlo y no lanza el juego.
 - **Perfiles.** El [perfil de Pokémon Z](src/pokemon_to_linux/profiles/pokemon-z.toml) indica la arquitectura del prefijo, dónde guarda las partidas y sus problemas conocidos. Puedes añadir los tuyos en `~/.config/pokemon-to-linux/profiles/` ([formato](docs/profiles.md)).
 - **Partidas.** Con Wine, las partidas quedan **dentro del prefijo del juego**. No lo borres sin copiarlas antes.
-- **Diagnóstico.** Al terminar, `run` explica los problemas reconocidos en la salida del juego (falta OpenGL de 32 bits, wine32, una DLL, el audio…) y cómo resolverlos.
+- **Diagnóstico.** Al terminar, `run` explica los problemas reconocidos en la salida del juego (falta OpenGL de 32 bits, wine32, una DLL, el audio, OpenGL por software…) y cómo resolverlos.
 
 Si la carpeta está en la biblioteca, `run` usa el mismo prefijo que la interfaz y guarda el lanzamiento en el historial.
 
@@ -450,6 +450,7 @@ Problemas conocidos de Pokémon Z en PC, según la documentación del propio jue
 
 - El juego va demasiado rápido: desactivar VSync en las opciones del juego.
 - El juego se cierra al sacar un Pokémon: desactivar los sprites animados.
+- El juego va lento: si el log dice `GL Renderer  : llvmpipe`, se dibuja con la CPU. Instala el driver de la tarjeta gráfica (también el de 32 bits) o, en una máquina virtual, activa la aceleración 3D (VirtualBox: VMSVGA, «Habilitar aceleración 3D», 128 MB de vídeo). El diagnóstico lo avisa.
 - Error `NameError` en Random: el sistema usa una configuración regional que no es española. En Wine, probar con `LANG=es_ES.UTF-8`.
 
 ---
