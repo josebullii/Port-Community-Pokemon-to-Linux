@@ -121,7 +121,7 @@ Las instrucciones de paquetes para Fedora y Arch que da la aplicación no se han
 |---|---|---|
 | `Error creating window: No matching GL pixel format available` y el juego no abre | Falta OpenGL de 32 bits: Wine no encuentra `libGL.so.1` de 32 bits (`err:wgl:init_opengl Failed to load libGL`) | `check` y `run` comprueban OpenGL con los bits del juego y explican qué instalar. `run` no lanza el juego sin él (salvo `--ignore-checks`) |
 | Pantalla negra durante unos 2,5 minutos | El juego está en `/mnt/c` (9P de WSL) y cargar sus 19.000 ficheros es muy lento | Aviso de sistema de ficheros lento |
-| `Failed to load fluidsynth.dll. Midi playback is disabled.` | `fluidsynth.dll` necesita `libreadline8.dll` y `libsndfile-1.dll`, que el juego no incluye (en Windows pasa igual) | Inofensivo: el juego no trae MIDI. El perfil lo marca como mensaje esperado |
+| `Failed to load fluidsynth.dll. Midi playback is disabled.` | `fluidsynth.dll` necesita `libglib-2.0-0.dll`, `libportaudio-2.dll`, `libreadline8.dll` y `libsndfile-1.dll`, que el juego no incluye (en Windows pasa igual) | Inofensivo: el juego no trae MIDI. El perfil lo marca como mensaje esperado |
 | El nombre por defecto del personaje es el usuario de Linux | Pokémon Essentials toma el nombre del usuario de Windows, y Wine usa el de Linux | Ninguna: es lo esperado |
 
 Para repetir la prueba automática de arranque: `PTL_POKEMON_Z_PATH=… xvfb-run -a pytest -m realgame` (ver [development.md](development.md#pruebas-con-juegos-reales)).
@@ -154,6 +154,29 @@ Las funciones del juego (combate, audio) siguen sin comprobar: el estado no camb
 | «Detener» | ✅ | Sin procesos de Wine colgados; historial: 1 vez, «detenido desde la aplicación» |
 | Diagnóstico | ✅ | Versión 0.1.0a1, Wine 9.0, OpenGL de 32 y 64 bits |
 | `install.sh` / `--uninstall` | ✅ | Ejecutable en `~/.local/bin` y entrada del menú; desinstalar no toca los datos |
+
+### Ubuntu 22.04 con Wine 6.0.3 (sprint 6)
+
+2026-11-28, con el ejecutable de la release 0.1.0a1:
+
+| Dato | Valor |
+|---|---|
+| Distro | Ubuntu 22.04.5 (máquina virtual de VirtualBox, sesión Wayland con XWayland) |
+| Wine | 6.0.3 (Ubuntu 6.0.3~repack-1), el de los repositorios de Ubuntu 22.04 |
+| OpenGL | llvmpipe (Mesa 23.2.1): la VM no tiene aceleración 3D |
+| Resultado | 🟥 El juego se cierra al empezar |
+
+La ventana del juego se abre y, a los pocos segundos, sale el mensaje *«Script 'PScreen_Options' line 433: NoMemoryError occured. failed to allocate memory»*. Al pulsar OK el juego termina con código 0, así que el log solo muestra el aviso (inofensivo) de `fluidsynth.dll`: el mensaje es una ventana del juego, no sale por la salida de Wine.
+
+No es falta de memoria:
+
+- La línea 433 es `File.read("mkxp.json")`, que lee un fichero de 9 KB para saber si VSync está activo.
+- El mkxp-z del juego usa Ruby 1.8.7 (`i386-mingw32`). Desde un script de *preload*, `File.stat("mkxp.json").size` da 9332, pero `File.open("mkxp.json").stat.size` (que usa `fstat` del `msvcrt` de Wine) da 0: `fstat` no devuelve el tamaño real. `File.read` reserva memoria según ese tamaño; cuando sale un valor enorme, Ruby no puede reservarlo y lanza `NoMemoryError`.
+- Marcar `Game.exe` como *large address aware* (hasta 4 GB) no lo arregla, y desactivar la memoria compartida de PulseAudio tampoco.
+
+Con Wine 11.0 (WineHQ) en la misma VM, el 2026-11-29, el juego arranca pero va lento. mkxp-z dibuja con llvmpipe porque VirtualBox no tiene la aceleración 3D activada (el kernel dice `Available shader model: Legacy` y 16 MB de VRAM). FPS medidos con F2 en 4 núcleos virtuales: unos 60 en la intro y entre 3 y 35 en la pantalla de título. Con `mesa_glthread=true` no hay una mejora clara (las medidas varían mucho de una vez a otra), así que el perfil no lo pone. Desde este sprint, el diagnóstico avisa del renderizado por software (`renderizado-por-software`).
+
+Con Wine 9.0 (sprint 4) el mismo juego funciona. Entre 7 y 8 no se ha probado, así que el perfil pide `min_version = "9.0"`: `check`, `run` y «Jugar» avisan antes de lanzar y explican cómo instalar el Wine de WineHQ.
 
 ### Contenido de la carpeta
 

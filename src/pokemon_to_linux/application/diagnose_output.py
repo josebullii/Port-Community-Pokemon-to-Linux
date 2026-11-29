@@ -34,6 +34,18 @@ GENERIC_ISSUES = (
         output=("Failed to load libGL", "No matching GL pixel format available"),
     ),
     KnownIssue(
+        id="renderizado-por-software",
+        symptom="El juego va lento: se dibuja con la CPU, sin aceleración gráfica.",
+        solution=(
+            "Mesa no encuentra el driver de la tarjeta gráfica y usa llvmpipe. Instala el "
+            "driver (Mesa o el propietario, también el de 32 bits). En una máquina virtual, "
+            "activa la aceleración 3D: en VirtualBox, controlador VMSVGA, «Habilitar "
+            "aceleración 3D» y 128 MB de memoria de vídeo. En WSL2 hace falta WSLg con GPU."
+        ),
+        # mkxp-z escribe el renderer al arrancar (con dos espacios tras «Renderer»).
+        output=("GL Renderer  : llvmpipe", "GL Renderer  : softpipe"),
+    ),
+    KnownIssue(
         id="wine32-falta",
         symptom="Wine no puede ejecutar programas de 32 bits.",
         solution=(

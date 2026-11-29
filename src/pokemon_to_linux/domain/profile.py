@@ -31,6 +31,8 @@ SCHEMA_VERSION = 1
 ARCHES = ("win32", "win64")
 
 _ID = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
+_WINE_VERSION = re.compile(r"^\d{1,3}(\.\d{1,3}){0,2}$")
+"""Versión mínima de Wine: ``9.0``, ``8``, ``7.0.2``."""
 
 _LOCALE_VALUE = re.compile(r"^[A-Za-z0-9_.@:-]*$")
 """Nombres de locale (``es_ES.UTF-8``, ``es:en``). Sin ``/``: glibc tomaría una ruta."""
@@ -148,6 +150,8 @@ class GameProfile:
     match: ProfileMatch
     description: str = ""
     arch: str | None = None
+    min_wine: str | None = None
+    """Versión de Wine más antigua con la que se sabe que funciona (``9.0``)."""
     environment: Mapping[str, str] = field(default_factory=dict)
     save_dirs: tuple[str, ...] = ()
     config_dirs: tuple[str, ...] = ()
@@ -156,6 +160,15 @@ class GameProfile:
     notes: str = ""
     source: str = ""
     """De dónde se cargó (fichero), para los mensajes de error y el diagnóstico."""
+
+    @property
+    def min_wine_tuple(self) -> tuple[int, ...] | None:
+        return wine_version_tuple(self.min_wine) if self.min_wine else None
+
+
+def wine_version_tuple(version: str) -> tuple[int, ...]:
+    """``9.0`` → ``(9, 0)``; ``10.0-rc1`` → ``(10, 0)``. Sin números, ``()``."""
+    return tuple(int(n) for n in re.findall(r"\d+", version.split("-")[0]))
 
 
 # --- Lectura y validación ---------------------------------------------------------
@@ -293,6 +306,9 @@ def parse_profile(data: Mapping[str, Any], source: str = "<perfil>") -> GameProf
     arch = w.text("arch") or None
     if arch is not None and arch not in ARCHES:
         raise ProfileError(f"{source}.wine.arch: debe ser win32 o win64")
+    min_wine = w.text("min_version") or None
+    if min_wine is not None and not _WINE_VERSION.match(min_wine):
+        raise ProfileError(f"{source}.wine.min_version: usa una versión como 9.0")
     environment = _check_environment(w.raw("environment"), f"{source}.wine.environment")
     w.done()
 
@@ -337,6 +353,7 @@ def parse_profile(data: Mapping[str, Any], source: str = "<perfil>") -> GameProf
         match=match,
         description=description,
         arch=arch,
+        min_wine=min_wine,
         environment=environment,
         save_dirs=save_dirs,
         config_dirs=config_dirs,

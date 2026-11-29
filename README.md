@@ -5,7 +5,7 @@
 
 Lanzador y gestor de compatibilidad para ejecutar en Linux **fangames de Pokémon creados para Windows**, empezando por **Pokémon Z** (RPG Maker XP / Pokémon Essentials). El objetivo final es que también funcionen en consolas portátiles Linux como la **Anbernic R36S**.
 
-> **Estado:** sprint 5 completado: **se puede jugar a Pokémon Z sin abrir una terminal**. En la ventana de la aplicación se añade la carpeta del juego, se ve si está listo para jugar (y qué falta si no), se pulsa «Jugar» y, al terminar, queda en el historial con los problemas reconocidos. La aplicación reconoce el juego por su perfil de compatibilidad, comprueba Wine y OpenGL de 32 bits, prepara un prefijo propio para el juego y lo lanza. Se ha probado en Ubuntu 24.04 sobre WSL2, con OpenGL por software (título, menús, exploración, guardar y cargar partida); faltan el combate, el audio y un Linux nativo con GPU. La primera versión de prueba, **[0.1.0-alpha.1](https://github.com/josebullii/Port-Community-Pokemon-to-Linux/releases)**, se puede [descargar e instalar](#instalación) como un solo ejecutable. El sprint 6 se centra en estabilizar y publicar la versión 0.1.
+> **Estado:** sprint 5 completado: **se puede jugar a Pokémon Z sin abrir una terminal**. En la ventana de la aplicación se añade la carpeta del juego, se ve si está listo para jugar (y qué falta si no), se pulsa «Jugar» y, al terminar, queda en el historial con los problemas reconocidos. La aplicación reconoce el juego por su perfil de compatibilidad, comprueba Wine y OpenGL de 32 bits, prepara un prefijo propio para el juego y lo lanza. Se ha probado en Ubuntu 24.04 sobre WSL2, con OpenGL por software (título, menús, exploración, guardar y cargar partida); faltan el combate, el audio y un Linux nativo con GPU. La última versión de prueba, **[0.1.0-alpha.2](https://github.com/josebullii/Port-Community-Pokemon-to-Linux/releases)**, se puede [descargar e instalar](#instalación) como un solo ejecutable. El sprint 6 se centra en estabilizar y publicar la versión 0.1.
 
 ---
 
@@ -39,6 +39,18 @@ sudo dpkg --add-architecture i386 && sudo apt update
 sudo apt install wine wine64 wine32:i386 libgl1:i386 libgl1-mesa-dri:i386
 ```
 
+**Pokémon Z necesita Wine 9.0 o más nuevo.** Con el Wine 6.0 de Ubuntu 22.04 se cierra al empezar con *NoMemoryError* ([detalles](docs/compatibility.md#ubuntu-2204-con-wine-603-sprint-6)). Comprueba tu versión con `wine --version`. Si es más antigua, instala la de WineHQ (en Ubuntu 22.04; para otras versiones, cambia `jammy` por la tuya según la [guía de WineHQ](https://gitlab.winehq.org/wine/wine/-/wikis/Debian-Ubuntu)):
+
+```bash
+sudo apt remove wine wine64 wine32:i386        # el Wine antiguo de Ubuntu
+sudo dpkg --add-architecture i386
+sudo mkdir -pm755 /etc/apt/keyrings
+wget -O - https://dl.winehq.org/wine-builds/winehq.key | sudo gpg --dearmor -o /etc/apt/keyrings/winehq-archive.key -
+sudo wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/jammy/winehq-jammy.sources
+sudo apt update
+sudo apt install --install-recommends winehq-stable
+```
+
 En Fedora (sin probar): `sudo dnf install wine mesa-libGL.i686 mesa-dri-drivers.i686`. En Arch (sin probar): activa el repositorio `multilib` y `sudo pacman -S wine lib32-mesa`. Con los drivers propietarios de NVIDIA, instala también su parte de 32 bits. Si te falta algo, la propia aplicación te lo dirá.
 
 ### 2. Descarga e instala la aplicación
@@ -46,12 +58,12 @@ En Fedora (sin probar): `sudo dnf install wine mesa-libGL.i686 mesa-dri-drivers.
 Descarga `pokemon-to-linux-<versión>-x86_64.tar.gz` de la [última release](https://github.com/josebullii/Port-Community-Pokemon-to-Linux/releases) y, en la carpeta donde lo hayas descargado:
 
 ```bash
-tar xzf pokemon-to-linux-0.1.0a1-x86_64.tar.gz
-cd pokemon-to-linux-0.1.0a1-x86_64
+tar xzf pokemon-to-linux-0.1.0a2-x86_64.tar.gz
+cd pokemon-to-linux-0.1.0a2-x86_64
 ./install.sh
 ```
 
-`install.sh` no necesita `sudo`: copia el ejecutable a `~/.local/bin/pokemon-to-linux` y añade **Pokémon to Linux** al menú de aplicaciones. Si prefieres no instalar nada, ejecútalo directamente con `./pokemon-to-linux-0.1.0a1-x86_64`. La primera vez tarda unos segundos en abrirse.
+`install.sh` no necesita `sudo`: copia el ejecutable a `~/.local/bin/pokemon-to-linux` y añade **Pokémon to Linux** al menú de aplicaciones. Si prefieres no instalar nada, ejecútalo directamente con `./pokemon-to-linux-0.1.0a2-x86_64`. La primera vez tarda unos segundos en abrirse.
 
 Para comprobar la descarga: `sha256sum -c SHA256SUMS --ignore-missing`. Para desinstalar: `./install.sh --uninstall` (no borra la biblioteca, los prefijos de Wine ni las partidas).
 
@@ -349,10 +361,10 @@ pokemon-to-linux-cli run "/ruta/a/POKEMON Z V2.19"     # prepara el prefijo y la
   Partidas:    ~/.local/share/pokemon-to-linux/prefixes/pokemon-z/drive_c/users/yo/Saved Games/Pokemon Z
 ```
 
-- **Requisitos.** `run` comprueba antes la sesión gráfica, OpenGL con los bits del juego y si la carpeta está en un sistema de ficheros lento (p. ej. `/mnt/c` en WSL). Si falta algo imprescindible, explica cómo instalarlo y no lanza el juego.
+- **Requisitos.** `run` comprueba antes la sesión gráfica, OpenGL con los bits del juego, la versión de Wine que pide el perfil y si la carpeta está en un sistema de ficheros lento (p. ej. `/mnt/c` en WSL). Si falta algo imprescindible, explica cómo instalarlo y no lanza el juego.
 - **Perfiles.** El [perfil de Pokémon Z](src/pokemon_to_linux/profiles/pokemon-z.toml) indica la arquitectura del prefijo, dónde guarda las partidas y sus problemas conocidos. Puedes añadir los tuyos en `~/.config/pokemon-to-linux/profiles/` ([formato](docs/profiles.md)).
 - **Partidas.** Con Wine, las partidas quedan **dentro del prefijo del juego**. No lo borres sin copiarlas antes.
-- **Diagnóstico.** Al terminar, `run` explica los problemas reconocidos en la salida del juego (falta OpenGL de 32 bits, wine32, una DLL, el audio…) y cómo resolverlos.
+- **Diagnóstico.** Al terminar, `run` explica los problemas reconocidos en la salida del juego (falta OpenGL de 32 bits, wine32, una DLL, el audio, OpenGL por software…) y cómo resolverlos.
 
 Si la carpeta está en la biblioteca, `run` usa el mismo prefijo que la interfaz y guarda el lanzamiento en el historial.
 
@@ -405,7 +417,7 @@ Cada prueba registra el juego y su versión, el motor, la distribución, la arqu
 | 3 · Wine ✅ | WineManager, PrefixManager, QProcess, logs | Juego de prueba lanzado desde Python |
 | 4 · Juego real ✅ | Perfil de Pokémon Z, dependencias, pruebas de juego | Pokémon Z se ejecuta por primera vez |
 | 5 · Biblioteca ✅ | SQLite, alta de juegos, biblioteca, detalles, diagnóstico | Lanzador completo de principio a fin |
-| 6 · Estabilización | Cierres, fallos, documentación, versión 0.1 (0.1.0-alpha.1 ya publicada para pruebas) | MVP listo para pruebas de la comunidad |
+| 6 · Estabilización | Cierres, fallos, documentación, versión 0.1 (0.1.0-alpha.1 y 0.1.0-alpha.2 publicadas para pruebas) | MVP listo para pruebas de la comunidad |
 
 ### Primer hito
 
@@ -438,6 +450,7 @@ Problemas conocidos de Pokémon Z en PC, según la documentación del propio jue
 
 - El juego va demasiado rápido: desactivar VSync en las opciones del juego.
 - El juego se cierra al sacar un Pokémon: desactivar los sprites animados.
+- El juego va lento: si el log dice `GL Renderer  : llvmpipe`, se dibuja con la CPU. Instala el driver de la tarjeta gráfica (también el de 32 bits) o, en una máquina virtual, activa la aceleración 3D (VirtualBox: VMSVGA, «Habilitar aceleración 3D», 128 MB de vídeo). El diagnóstico lo avisa.
 - Error `NameError` en Random: el sistema usa una configuración regional que no es española. En Wine, probar con `LANG=es_ES.UTF-8`.
 
 ---

@@ -34,6 +34,8 @@ def test_builtin_profiles_are_valid_and_include_pokemon_z():
     assert pokemon_z.match.runtimes == ("mkxp-z",)
     assert pokemon_z.save_dirs == ("%USERPROFILE%/Saved Games/Pokemon Z",)
     assert pokemon_z.status is CompatibilityStatus.PARTIAL
+    # Con Wine 6.0.3 se cierra al empezar (NoMemoryError); con 9.0 funciona.
+    assert pokemon_z.min_wine == "9.0"
     assert builtin_profiles_dir().is_dir()
 
 

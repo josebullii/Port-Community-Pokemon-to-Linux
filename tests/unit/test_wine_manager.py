@@ -133,7 +133,7 @@ def test_wine_environment(tmp_path):
     assert env["WINEPREFIX"] == str(tmp_path / "pfx")  # el del usuario se descarta
     assert "WINEARCH" not in env
     assert env["WINEDEBUG"] == "-all"
-    assert env["WINEDLLOVERRIDES"] == "mscoree=;mshtml="
+    assert env["WINEDLLOVERRIDES"] == "mscoree=;mshtml=;winemenubuilder.exe=d"
     assert env["PATH"] == "/usr/bin"
     assert env["LANG"] == "es_ES.UTF-8"
 

@@ -10,6 +10,11 @@ Comprobaciones:
   instala si se usa ``--no-install-recommends``.
 - **Sistema de ficheros**: en 9P (``/mnt/c`` de WSL) Pokémon Z tarda unos
   2,5 minutos en mostrar el título.
+- **Versión de Wine** (si el perfil del juego indica ``min_version``):
+  Pokémon Z con Wine 6.0.3 (Ubuntu 22.04) se cierra al empezar con
+  *NoMemoryError* en ``PScreen_Options``: el Ruby 1.8 de su mkxp-z recibe
+  un tamaño de fichero sin sentido de ``fstat`` (``msvcrt`` de Wine) e
+  intenta reservar esa memoria. Con Wine 9.0 funciona.
 - **Wine con los bits del juego** (``check_wine_bits``, aparte porque tarda):
   ejecuta el programa de prueba. Que Wine esté instalado no basta: en
   Debian/Ubuntu ``wine64`` sin ``wine32:i386`` no ejecuta Pokémon Z.
@@ -21,10 +26,11 @@ import os
 
 from pokemon_to_linux.application.analyze_game import GameAnalysis
 from pokemon_to_linux.application.launch_game import MISSING_32_BIT_HINT
+from pokemon_to_linux.domain.profile import GameProfile
 from pokemon_to_linux.domain.requirements import CheckStatus, RequirementCheck
 from pokemon_to_linux.infrastructure.system.host import HostSystem
 from pokemon_to_linux.infrastructure.wine.prefix_manager import PrefixError, PrefixManager
-from pokemon_to_linux.infrastructure.wine.wine_manager import WineError
+from pokemon_to_linux.infrastructure.wine.wine_manager import WineError, WineInstallation
 
 # Solo los paquetes de Debian/Ubuntu se han probado (Ubuntu 24.04). Los de
 # Fedora y Arch son los nombres de sus repositorios, sin probar todavía.
@@ -42,6 +48,14 @@ OPENGL_HINTS = {
         "Arch (sin probar): sudo pacman -S mesa."
     ),
 }
+
+WINE_UPGRADE_HINT = (
+    "Instala una versión más nueva de Wine. Ubuntu 22.04 y Debian 12 traen una "
+    "antigua en sus repositorios; los paquetes oficiales de WineHQ "
+    "(https://gitlab.winehq.org/wine/wine/-/wikis/Download) instalan la última "
+    "estable (paquete winehq-stable) en /opt/wine-stable, y Pokémon to Linux la "
+    "encuentra allí aunque no esté en el PATH."
+)
 
 # Solo se ha medido 9P (WSL). Las carpetas de red se avisan porque cada uno
 # de los miles de ficheros del juego viaja por la red, pero no se han medido.
@@ -139,6 +153,29 @@ def check_filesystem(host: HostSystem, analysis: GameAnalysis) -> RequirementChe
     return RequirementCheck("filesystem", label, CheckStatus.OK, fstype)
 
 
+def check_wine_version(wine: WineInstallation, profile: GameProfile) -> RequirementCheck | None:
+    """¿Es Wine lo bastante nuevo para este juego? ``None`` si el perfil no lo dice."""
+    minimum = profile.min_wine_tuple
+    if not minimum:
+        return None
+    label = "Versión de Wine"
+    current = wine.version_tuple
+    if not current:
+        return RequirementCheck(
+            "wine_version", label, CheckStatus.UNKNOWN, f"Versión no reconocida: {wine.version}"
+        )
+    if current >= minimum:
+        return RequirementCheck("wine_version", label, CheckStatus.OK, f"Wine {wine.version}")
+    return RequirementCheck(
+        "wine_version",
+        label,
+        CheckStatus.ERROR,
+        f"Wine {wine.version} es demasiado antiguo para {profile.name}: "
+        f"se ha comprobado que funciona con Wine {profile.min_wine} o posterior",
+        WINE_UPGRADE_HINT,
+    )
+
+
 def check_system_opengl(host: HostSystem | None = None) -> tuple[RequirementCheck, ...]:
     """OpenGL de 32 y 64 bits, sin mirar ningún juego (para la página de diagnóstico)."""
     host = host or HostSystem()
@@ -146,8 +183,13 @@ def check_system_opengl(host: HostSystem | None = None) -> tuple[RequirementChec
 
 
 def check_requirements(
-    analysis: GameAnalysis, host: HostSystem | None = None
+    analysis: GameAnalysis,
+    host: HostSystem | None = None,
+    *,
+    wine: WineInstallation | None = None,
+    profile: GameProfile | None = None,
 ) -> tuple[RequirementCheck, ...]:
+    """Requisitos del sistema. Con ``wine`` y ``profile``, también la versión de Wine."""
     host = host or HostSystem()
     details = analysis.detection.details
     checks = [check_display(host)]
@@ -155,6 +197,12 @@ def check_requirements(
     if details.get("requires_opengl") and bits in OPENGL_HINTS:
         checks.append(check_opengl(host, bits))
     checks.append(check_filesystem(host, analysis))
+    if (
+        wine is not None
+        and profile is not None
+        and (version_check := check_wine_version(wine, profile)) is not None
+    ):
+        checks.append(version_check)
     return tuple(checks)
 
 

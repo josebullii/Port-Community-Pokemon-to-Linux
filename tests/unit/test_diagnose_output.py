@@ -58,8 +58,19 @@ def test_wine_explains_missing_libgl():
 
 def test_working_game_has_no_findings():
     diagnoser = OutputDiagnoser()
-    diagnoser.feed_all(OK_OUTPUT)
+    diagnoser.feed_all(line for line in OK_OUTPUT if "GL Renderer" not in line)
     assert diagnoser.findings == ()
+
+
+def test_software_rendering_is_reported():
+    # OK_OUTPUT es de una prueba con OpenGL por software (llvmpipe): funciona, pero lento.
+    diagnoser = OutputDiagnoser()
+    diagnoser.feed_all(OK_OUTPUT)
+
+    [finding] = diagnoser.findings
+    assert finding.issue.id == "renderizado-por-software"
+    assert not finding.issue.harmless
+    assert finding.line.startswith("GL Renderer  : llvmpipe")
 
 
 def test_wine_messages():

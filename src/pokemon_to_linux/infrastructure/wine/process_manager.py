@@ -195,6 +195,11 @@ class GameProcess(QObject):
         *lines, self._buffer = self._buffer.split("\n")
         for line in lines:
             self._emit_line(line)
+        # Un flush por bloque, no por línea: con mucha salida (p. ej. errores
+        # de Wine en cada fotograma) serían cientos de escrituras por segundo
+        # en el hilo de la interfaz. Lo leído ya está en disco si el juego cae.
+        if lines:
+            self._flush_log()
 
     def _on_finished(self, exit_code: int, status: QProcess.ExitStatus) -> None:
         if self._buffer:
@@ -221,7 +226,7 @@ class GameProcess(QObject):
             self._process.kill()
 
     def _emit_line(self, line: str) -> None:
-        self._write_log(line)
+        self._write_log(line, flush=False)
         self.output.emit(line)
 
     def _finish(self, state: ProcessState, code: int | None, error: str | None) -> None:
@@ -261,9 +266,14 @@ class GameProcess(QObject):
         self._write_log(f"Entorno Wine: {wine_vars}")
         self._write_log("---")
 
-    def _write_log(self, line: str) -> None:
+    def _write_log(self, line: str, *, flush: bool = True) -> None:
         if self._log is not None:
             self._log.write(line + "\n")
+            if flush:
+                self._log.flush()
+
+    def _flush_log(self) -> None:
+        if self._log is not None:
             self._log.flush()
 
     def _close_log(self) -> None:

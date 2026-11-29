@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pokemon-to-linux"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Lanzador y gestor de compatibilidad para ejecutar fangames de Pokémon (RPG Maker XP) en Linux."
 readme = "README.md"
 requires-python = ">=3.12"
