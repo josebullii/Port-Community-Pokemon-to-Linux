@@ -197,9 +197,12 @@ def check_requirements(
     if details.get("requires_opengl") and bits in OPENGL_HINTS:
         checks.append(check_opengl(host, bits))
     checks.append(check_filesystem(host, analysis))
-    if wine is not None and profile is not None:
-        if (version_check := check_wine_version(wine, profile)) is not None:
-            checks.append(version_check)
+    if (
+        wine is not None
+        and profile is not None
+        and (version_check := check_wine_version(wine, profile)) is not None
+    ):
+        checks.append(version_check)
     return tuple(checks)
 
 
