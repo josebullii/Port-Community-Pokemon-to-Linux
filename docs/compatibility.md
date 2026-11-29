@@ -174,6 +174,8 @@ No es falta de memoria:
 - El mkxp-z del juego usa Ruby 1.8.7 (`i386-mingw32`). Desde un script de *preload*, `File.stat("mkxp.json").size` da 9332, pero `File.open("mkxp.json").stat.size` (que usa `fstat` del `msvcrt` de Wine) da 0: `fstat` no devuelve el tamaño real. `File.read` reserva memoria según ese tamaño; cuando sale un valor enorme, Ruby no puede reservarlo y lanza `NoMemoryError`.
 - Marcar `Game.exe` como *large address aware* (hasta 4 GB) no lo arregla, y desactivar la memoria compartida de PulseAudio tampoco.
 
+Con Wine 11.0 (WineHQ) en la misma VM, el 2026-11-29, el juego arranca pero va lento. mkxp-z dibuja con llvmpipe porque VirtualBox no tiene la aceleración 3D activada (el kernel dice `Available shader model: Legacy` y 16 MB de VRAM). FPS medidos con F2 en 4 núcleos virtuales: unos 60 en la intro y entre 3 y 35 en la pantalla de título. Con `mesa_glthread=true` no hay una mejora clara (las medidas varían mucho de una vez a otra), así que el perfil no lo pone. Desde este sprint, el diagnóstico avisa del renderizado por software (`renderizado-por-software`).
+
 Con Wine 9.0 (sprint 4) el mismo juego funciona. Entre 7 y 8 no se ha probado, así que el perfil pide `min_version = "9.0"`: `check`, `run` y «Jugar» avisan antes de lanzar y explican cómo instalar el Wine de WineHQ.
 
 ### Contenido de la carpeta
