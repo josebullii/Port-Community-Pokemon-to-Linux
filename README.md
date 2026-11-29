@@ -5,7 +5,7 @@
 
 Lanzador y gestor de compatibilidad para ejecutar en Linux **fangames de Pokémon creados para Windows**, empezando por **Pokémon Z** (RPG Maker XP / Pokémon Essentials). El objetivo final es que también funcionen en consolas portátiles Linux como la **Anbernic R36S**.
 
-> **Estado:** sprint 5 completado: **se puede jugar a Pokémon Z sin abrir una terminal**. En la ventana de la aplicación se añade la carpeta del juego, se ve si está listo para jugar (y qué falta si no), se pulsa «Jugar» y, al terminar, queda en el historial con los problemas reconocidos. La aplicación reconoce el juego por su perfil de compatibilidad, comprueba Wine y OpenGL de 32 bits, prepara un prefijo propio para el juego y lo lanza. Se ha probado en Ubuntu 24.04 sobre WSL2, con OpenGL por software (título, menús, exploración, guardar y cargar partida); faltan el combate, el audio y un Linux nativo con GPU. La primera versión de prueba, **[0.1.0-alpha.1](https://github.com/josebullii/Port-Community-Pokemon-to-Linux/releases)**, se puede [descargar e instalar](#instalación) como un solo ejecutable. El sprint 6 se centra en estabilizar y publicar la versión 0.1.
+> **Estado:** sprint 5 completado: **se puede jugar a Pokémon Z sin abrir una terminal**. En la ventana de la aplicación se añade la carpeta del juego, se ve si está listo para jugar (y qué falta si no), se pulsa «Jugar» y, al terminar, queda en el historial con los problemas reconocidos. La aplicación reconoce el juego por su perfil de compatibilidad, comprueba Wine y OpenGL de 32 bits, prepara un prefijo propio para el juego y lo lanza. Se ha probado en Ubuntu 24.04 sobre WSL2, con OpenGL por software (título, menús, exploración, guardar y cargar partida); faltan el combate, el audio y un Linux nativo con GPU. La última versión de prueba, **[0.1.0-alpha.2](https://github.com/josebullii/Port-Community-Pokemon-to-Linux/releases)**, se puede [descargar e instalar](#instalación) como un solo ejecutable. El sprint 6 se centra en estabilizar y publicar la versión 0.1.
 
 ---
 
@@ -58,12 +58,12 @@ En Fedora (sin probar): `sudo dnf install wine mesa-libGL.i686 mesa-dri-drivers.
 Descarga `pokemon-to-linux-<versión>-x86_64.tar.gz` de la [última release](https://github.com/josebullii/Port-Community-Pokemon-to-Linux/releases) y, en la carpeta donde lo hayas descargado:
 
 ```bash
-tar xzf pokemon-to-linux-0.1.0a1-x86_64.tar.gz
-cd pokemon-to-linux-0.1.0a1-x86_64
+tar xzf pokemon-to-linux-0.1.0a2-x86_64.tar.gz
+cd pokemon-to-linux-0.1.0a2-x86_64
 ./install.sh
 ```
 
-`install.sh` no necesita `sudo`: copia el ejecutable a `~/.local/bin/pokemon-to-linux` y añade **Pokémon to Linux** al menú de aplicaciones. Si prefieres no instalar nada, ejecútalo directamente con `./pokemon-to-linux-0.1.0a1-x86_64`. La primera vez tarda unos segundos en abrirse.
+`install.sh` no necesita `sudo`: copia el ejecutable a `~/.local/bin/pokemon-to-linux` y añade **Pokémon to Linux** al menú de aplicaciones. Si prefieres no instalar nada, ejecútalo directamente con `./pokemon-to-linux-0.1.0a2-x86_64`. La primera vez tarda unos segundos en abrirse.
 
 Para comprobar la descarga: `sha256sum -c SHA256SUMS --ignore-missing`. Para desinstalar: `./install.sh --uninstall` (no borra la biblioteca, los prefijos de Wine ni las partidas).
 
@@ -417,7 +417,7 @@ Cada prueba registra el juego y su versión, el motor, la distribución, la arqu
 | 3 · Wine ✅ | WineManager, PrefixManager, QProcess, logs | Juego de prueba lanzado desde Python |
 | 4 · Juego real ✅ | Perfil de Pokémon Z, dependencias, pruebas de juego | Pokémon Z se ejecuta por primera vez |
 | 5 · Biblioteca ✅ | SQLite, alta de juegos, biblioteca, detalles, diagnóstico | Lanzador completo de principio a fin |
-| 6 · Estabilización | Cierres, fallos, documentación, versión 0.1 (0.1.0-alpha.1 ya publicada para pruebas) | MVP listo para pruebas de la comunidad |
+| 6 · Estabilización | Cierres, fallos, documentación, versión 0.1 (0.1.0-alpha.1 y 0.1.0-alpha.2 publicadas para pruebas) | MVP listo para pruebas de la comunidad |
 
 ### Primer hito
 
