@@ -34,8 +34,10 @@ KNOWN_LOCATIONS = (
 WINESERVER_NAMES = ("wineserver", "wineserver64")
 KNOWN_WINESERVERS = ("/usr/lib/wine/wineserver", "/usr/lib/wine/wineserver64")
 
-# Evita que Wine ofrezca instalar Mono/Gecko con ventanas emergentes.
-DEFAULT_DLL_OVERRIDES = "mscoree=;mshtml="
+# mscoree y mshtml vacíos: Wine no ofrece instalar Mono/Gecko con ventanas
+# emergentes. winemenubuilder desactivado: no arranca un proceso más en cada
+# inicio para crear accesos directos y asociaciones en el escritorio del usuario.
+DEFAULT_DLL_OVERRIDES = "mscoree=;mshtml=;winemenubuilder.exe=d"
 
 _VERSION_RE = re.compile(r"^wine-(?P<version>\S+?)(?:\s+\((?P<flavor>[^)]*)\))?\s*$")
 

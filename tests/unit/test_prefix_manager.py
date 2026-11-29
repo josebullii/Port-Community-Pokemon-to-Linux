@@ -98,7 +98,7 @@ def test_create_runs_wineboot_then_waits_for_wineserver(prefixes):
     env = fake.calls[0][1]
     assert env["WINEPREFIX"] == str(prefixes / "pokemon-z")
     assert env["WINEARCH"] == "win64"
-    assert env["WINEDLLOVERRIDES"] == "mscoree=;mshtml="
+    assert env["WINEDLLOVERRIDES"] == "mscoree=;mshtml=;winemenubuilder.exe=d"
 
 
 def test_create_win32(prefixes):

@@ -157,7 +157,7 @@ Decisiones, comprobadas con Wine 9.0 en Ubuntu 24.04:
 | **El soporte de 32 bits se prueba, no se deduce** | Que existan los paquetes no garantiza nada: `wine64` sin `wine32` ejecuta 64 bits pero falla con 32 (`syswow64\ntdll.dll` no encontrado). Por eso se ejecuta un programa de prueba real. |
 | **`wineserver -w` tras `wineboot --init`** | `wineboot` termina antes de que `system.reg` esté en disco. |
 | **Parar con `wineserver -k`** | El juego no es hijo directo del proceso `wine`. Terminar `wine` no lo cierra; `wineserver -k` cierra todo el prefijo. Si no basta, se fuerza el cierre tras 5 s. |
-| **`WINEDLLOVERRIDES=mscoree=;mshtml=`** | Evita que Wine ofrezca instalar Mono o Gecko con ventanas emergentes. |
+| **`WINEDLLOVERRIDES=mscoree=;mshtml=;winemenubuilder.exe=d`** | Evita que Wine ofrezca instalar Mono o Gecko con ventanas emergentes, y que `winemenubuilder` cree accesos directos y asociaciones de ficheros en el escritorio (un proceso menos al arrancar). |
 | **Se descartan los `WINE*` del entorno del usuario** | Un `WINEPREFIX` o un `WINEARCH` propios no deben mezclarse con el prefijo del juego. |
 | **Nunca se recrea ni se borra un prefijo sin pedirlo** | `ensure` falla si el prefijo existe con otra arquitectura. `delete` no sigue enlaces simbólicos. |
 | **Los prefijos a medias o fallidos se borran** | Si `wineboot` falla o se interrumpe (incluido Ctrl+C), o si el prefijo nuevo no supera el programa de prueba, se borra. Si se quedara, el siguiente intento lo reutilizaría sin comprobarlo o fallaría con "no se sobrescribe". |
